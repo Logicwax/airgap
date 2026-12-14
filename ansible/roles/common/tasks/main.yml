@@ -151,6 +151,15 @@
       create: yes
       insertafter: EOF
       line: 'reproducible=yes'
+  # dracut auto-includes its virtfs module (9p/netfs drivers + hooks) whenever the
+  # BUILD host looks like a QEMU/KVM guest (systemd-detect-virt or DMI vendor), even
+  # with hostonly=no. CI runners differ, so the initramfs randomly differed between
+  # two builds of the same commit. Root is squashfs, never 9p, so omit it.
+  - lineinfile:
+      dest: /etc/dracut.conf.d/30-omit-env-dependent.conf
+      create: yes
+      insertafter: EOF
+      line: 'omit_dracutmodules+=" virtfs "'
   - shell: dracut --regenerate-all --force
     environment:
       SOURCE_DATE_EPOCH: "1"
